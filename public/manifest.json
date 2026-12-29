@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "CVA 1 — Calle, Voz y Acción",
+  "short_name": "CVA 1",
+  "description": "Aventura urbana original de Troll Cuba",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#101827",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
