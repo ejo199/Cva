@@ -1,0 +1,1 @@
+const KEY='cva1-save-v1';export function saveGame(data){try{localStorage.setItem(KEY,JSON.stringify({...data,updatedAt:Date.now()}));return true}catch{return false}}export function loadGame(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}}
