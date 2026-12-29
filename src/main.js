@@ -16,11 +16,12 @@ const world=createWorld(THREE,scene),player=new Player(THREE,scene),npcs=createN
 const saved=loadGame();let missionIndex=Math.max(0,Math.min(missions.length,saved?.missionIndex||0));if(saved?.position)player.group.position.fromArray(saved.position);if(saved?.carPosition)player.car.group.position.fromArray(saved.carPosition);if(saved?.money)player.money=saved.money;
 let interactWasDown=false,last=performance.now(),elapsed=0;
 ui.onFlow=()=>{player.flowActive=true;setTimeout(()=>player.flowActive=false,10000)};ui.onAudio=()=>audio.start();ui.onSave=()=>{saveGame({position:player.group.position.toArray(),carPosition:player.car.group.position.toArray(),money:player.money,missionIndex});ui.setHint('PARTIDA GUARDADA')};
-function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;const input=ui.read();player.update(dt,input);const pos=player.getTarget().position;const nearby=player.driving?null:npcs.nearest(player.group.position);
- if(input.interact&&!interactWasDown){if(nearby&&missionIndex<missions.length){const m=missions[missionIndex];player.money+=m.reward;missionIndex++;ui.setHint('ENCARGO COMPLETADO · +$'+m.reward)}else if(!nearby)ui.setHint('ACÉRCATE A UN VECINO PARA HABLAR')};interactWasDown=!!input.interact;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;const input=ui.read();player.update(dt,input);const pos=player.getTarget().position;const nearby=player.driving?null:npcs.nearest(player.group.position);const mission=missions[missionIndex];
+ if(input.interact&&!interactWasDown){if(nearby&&mission&&nearby.role.name===mission.npc){player.money+=mission.reward;missionIndex++;ui.setHint('ENCARGO COMPLETADO · +$'+mission.reward)}else if(nearby&&mission){ui.setHint('BUSCA A '+mission.npc.toUpperCase())}else if(!nearby)ui.setHint('ACÉRCATE AL PERSONAJE INDICADO')};interactWasDown=!!input.interact;
  if(player.driving)ui.setHint('CONDUCIENDO · W/▲ ACELERAR · S/▼ FRENAR · E SALIR');
- else if(nearby)ui.setHint('F · HABLAR CON '+nearby.role.name.toUpperCase()+' — '+nearby.role.behavior);
- else if(!input.interact)ui.setHint('WASD / FLECHAS · E: SUBIR AL COCHE · F: HABLAR');
+ else if(nearby&&mission&&nearby.role.name===mission.npc)ui.setHint('F · HABLAR CON '+nearby.role.name.toUpperCase()+' — '+nearby.role.behavior);
+ else if(nearby&&mission)ui.setHint('BUSCA A '+mission.npc.toUpperCase()+' · '+nearby.role.name.toUpperCase()+' NO ES EL OBJETIVO');
+ else ui.setHint('WASD / FLECHAS · E: SUBIR AL COCHE · F: HABLAR');
  ui.update(player,missions[missionIndex],missionIndex,missions.length);npcs.update(dt,pos,player.flowActive);
  const yaw=player.driving?player.car.group.rotation.y:0;const offset=player.driving?new THREE.Vector3(-Math.sin(yaw)*10,7,-Math.cos(yaw)*10):new THREE.Vector3(8,7,10);
  camera.position.lerp(new THREE.Vector3(pos.x+offset.x,pos.y+offset.y,pos.z+offset.z),.075);camera.lookAt(pos.x,pos.y+1.3,pos.z);world.update(dt,elapsed);renderer.render(scene,camera);
